@@ -3,7 +3,7 @@
 Follows section 21 of the master reference. Each milestone ends with tests and Studio evidence.
 
 - **M1 (current):** echo round-trip, Rojo skeleton, tests, CI. Code done; Studio playtest pending.
-- **M2:** greybox Zagros Region 01 (valley, village, HQ, training area, outpost, roads, forest); spawn and third-person movement check in Studio.
+- **M2 (in progress):** greybox Zagros Region 01 (village, HQ, training area, outpost, roads, forest, spawn). Layout and builder are in code and tested under Lune; Studio check pending. Valley terrain comes later with Roblox Terrain.
 - **M3:** character controller and camera tuning, PC and mobile controls.
 - **M4:** animation framework and combat foundation.
 - **M5:** one weapon and melee; server-validated hits.

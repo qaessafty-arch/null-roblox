@@ -7,6 +7,7 @@ local RateLimit = require("../src/shared/Util/RateLimit")
 local Config = require("../src/shared/Config")
 local Remotes = require("../src/shared/Remotes")
 local OwnerConfig = require("../src/server/Config/OwnerConfig")
+local Layout = require("../src/shared/World/Layout")
 
 local passed = 0
 local failed = 0
@@ -59,6 +60,142 @@ do
 	check("remote list includes Echo", table.find(Remotes, "Echo") ~= nil)
 	check("remote list includes EchoReply", table.find(Remotes, "EchoReply") ~= nil)
 	check("owner id is unset (inert) until confirmed", OwnerConfig.OwnerUserId == nil)
+end
+
+-- Zagros Region 01 layout (M2)
+do
+	local B = Layout.BOUNDS
+	local known =
+		{ spawn = true, junction = true, village = true, hq = true, training = true, outpost = true, forest = true }
+	local inBounds = true
+	local kindsOk = true
+	for _, z in Layout.zones do
+		if math.abs(z.x) + z.w / 2 > B or math.abs(z.z) + z.d / 2 > B then
+			inBounds = false
+		end
+		if not known[z.kind] then
+			kindsOk = false
+		end
+	end
+	check("zones lie inside region bounds", inBounds)
+	check("zones use known kinds", kindsOk)
+
+	local overlap = false
+	for i, a in Layout.zones do
+		for j, b in Layout.zones do
+			if j > i and math.abs(a.x - b.x) < (a.w + b.w) / 2 and math.abs(a.z - b.z) < (a.d + b.d) / 2 then
+				overlap = true
+			end
+		end
+	end
+	check("zone footprints do not overlap", not overlap)
+
+	local namesOk = true
+	for _, r in Layout.roads do
+		if Layout.zone(r.a) == nil or Layout.zone(r.b) == nil then
+			namesOk = false
+		end
+	end
+	check("roads reference existing zones", namesOk)
+
+	local adj: { [string]: { string } } = {}
+	for _, z in Layout.zones do
+		adj[z.name] = {}
+	end
+	for _, r in Layout.roads do
+		table.insert(adj[r.a], r.b)
+		table.insert(adj[r.b], r.a)
+	end
+	local seen: { [string]: boolean } = { Spawn = true }
+	local queue = { "Spawn" }
+	local qi = 1
+	while qi <= #queue do
+		local cur = queue[qi]
+		qi += 1
+		for _, n in adj[cur] do
+			if not seen[n] then
+				seen[n] = true
+				table.insert(queue, n)
+			end
+		end
+	end
+	local connected = true
+	for _, z in Layout.zones do
+		if not seen[z.name] then
+			connected = false
+		end
+	end
+	check("every zone is reachable from Spawn by roads", connected)
+
+	local village = Layout.zone("Village") :: Layout.Zone
+	local hqZone = Layout.zone("HQ") :: Layout.Zone
+	local forest = Layout.zone("Forest") :: Layout.Zone
+	local houseInside = true
+	local houseCount = 0
+	local hs: { Layout.Box } = {}
+	for _, b in Layout.boxes() do
+		if b.kind == "house" then
+			houseCount += 1
+			table.insert(hs, b)
+			if
+				math.abs(b.x - village.x) + b.w / 2 > village.w / 2
+				or math.abs(b.z - village.z) + b.d / 2 > village.d / 2
+			then
+				houseInside = false
+			end
+		end
+	end
+	check("six houses are built", houseCount == 6)
+	check("houses sit inside the village footprint", houseInside)
+
+	local houseOverlap = false
+	for i, a in hs do
+		for j, b in hs do
+			if j > i and math.abs(a.x - b.x) < (a.w + b.w) / 2 and math.abs(a.z - b.z) < (a.d + b.d) / 2 then
+				houseOverlap = true
+			end
+		end
+	end
+	check("houses do not overlap each other", not houseOverlap)
+
+	local towersInside = true
+	for _, b in Layout.boxes() do
+		if b.kind == "hq_tower" then
+			if
+				math.abs(b.x - hqZone.x) + b.w / 2 > hqZone.w / 2
+				or math.abs(b.z - hqZone.z) + b.d / 2 > hqZone.d / 2
+			then
+				towersInside = false
+			end
+		end
+	end
+	check("HQ towers sit inside the HQ footprint", towersInside)
+
+	local pts = Layout.treePositions()
+	check("forest has the full tree count", #pts == Layout.TREE_COUNT, `got {#pts}`)
+	local spacingOk = true
+	local inForest = true
+	for i, a in pts do
+		if math.abs(a.x - forest.x) > forest.w / 2 or math.abs(a.z - forest.z) > forest.d / 2 then
+			inForest = false
+		end
+		for j, b in pts do
+			if j > i and (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < Layout.TREE_MIN_SPACING ^ 2 then
+				spacingOk = false
+			end
+		end
+	end
+	check("trees stay inside the forest", inForest)
+	check("trees keep minimum spacing", spacingOk)
+
+	local again = Layout.treePositions()
+	local same = #again == #pts
+	for i = 1, #pts do
+		if same and (again[i].x ~= pts[i].x or again[i].z ~= pts[i].z) then
+			same = false
+		end
+	end
+	check("tree layout is deterministic", same)
 end
 
 print(`\n{passed} passed, {failed} failed`)

@@ -23,8 +23,8 @@ and the server-authoritative pattern before any gameplay exists.
 ## Layout
 
 ```
-src/shared/       ReplicatedStorage/Shared   (types, config, remote names, pure utils)
-src/server/       ServerScriptService/Server (entry: init.server.luau; Systems/, Config/)
+src/shared/       ReplicatedStorage/Shared   (types, config, remote names, pure utils, World/Layout)
+src/server/       ServerScriptService/Server (entry: init.server.luau; Systems/, Config/, World/RegionBuilder)
 src/client/       StarterPlayerScripts/Client (entry: init.client.luau; Controllers/)
 tests/run.luau    Lune unit tests for pure logic
 ```
