@@ -51,4 +51,5 @@ echo.OnServerEvent:Connect(function(player: Player, payload: unknown)
 end)
 
 -- Build the Zagros Region 01 greybox once the remotes are ready (M2).
-require(script.Parent.World.RegionBuilder).build()
+-- init.server.luau makes the Server folder itself this Script, so World is a child of `script`.
+require(script.World.RegionBuilder).build()

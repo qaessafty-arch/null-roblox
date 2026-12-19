@@ -8,6 +8,8 @@ local Config = require("../src/shared/Config")
 local Remotes = require("../src/shared/Remotes")
 local OwnerConfig = require("../src/server/Config/OwnerConfig")
 local Layout = require("../src/shared/World/Layout")
+local Movement = require("../src/shared/Util/Movement")
+local CameraMath = require("../src/shared/Util/CameraMath")
 
 local passed = 0
 local failed = 0
@@ -196,6 +198,61 @@ do
 		end
 	end
 	check("tree layout is deterministic", same)
+end
+
+-- Movement (M3)
+do
+	local t = Config.Movement
+	local m = { crouched = false, sprintHeld = false }
+	m = Movement.reduce(m, "CrouchToggle")
+	check("crouch toggle turns crouch on", m.crouched == true)
+	m = Movement.reduce(m, "SprintDown")
+	check("pressing sprint stands the player up", m.crouched == false and m.sprintHeld == true)
+	m = Movement.reduce(m, "SprintUp")
+	check("releasing sprint clears sprint", m.sprintHeld == false)
+
+	local crouched = { crouched = true, sprintHeld = true }
+	check("crouch wins over sprint", Movement.resolve("Walk", crouched, true, 100, t) == "Crouch")
+	local sprinting = { crouched = false, sprintHeld = true }
+	check("sprint starts with enough stamina", Movement.resolve("Walk", sprinting, true, 100, t) == "Sprint")
+	check("no sprint while standing still", Movement.resolve("Walk", sprinting, false, 100, t) == "Walk")
+	check(
+		"sprint cannot start below the minimum",
+		Movement.resolve("Walk", sprinting, true, t.SprintStartMinimum - 1, t) == "Walk"
+	)
+	check("sprint continues below the minimum", Movement.resolve("Sprint", sprinting, true, 1, t) == "Sprint")
+	check("sprint stops at zero stamina", Movement.resolve("Sprint", sprinting, true, 0, t) == "Walk")
+
+	check("walk speed", Movement.speed("Walk", t) == t.WalkSpeed)
+	check("sprint speed is fastest", Movement.speed("Sprint", t) > Movement.speed("Walk", t))
+	check("crouch speed is slowest", Movement.speed("Crouch", t) < Movement.speed("Walk", t))
+
+	check("stamina drains while sprinting", Movement.stamina(50, "Sprint", 1, t) == 50 - t.StaminaDrainPerSecond)
+	check("stamina never drops below zero", Movement.stamina(5, "Sprint", 10, t) == 0)
+	check("stamina regenerates while walking", Movement.stamina(50, "Walk", 1, t) == 50 + t.StaminaRegenPerSecond)
+	check("stamina never exceeds the maximum", Movement.stamina(t.StaminaMax, "Crouch", 10, t) == t.StaminaMax)
+end
+
+-- Camera math (M3)
+do
+	local t = Config.Camera
+	local rx, ry = CameraMath.offset(1, false, t)
+	local lx = CameraMath.offset(-1, false, t)
+	local _, cy = CameraMath.offset(1, true, t)
+	check("right shoulder offset is positive", rx == t.ShoulderOffsetX)
+	check("left shoulder offset mirrors right", lx == -rx)
+	check("crouch lowers the camera", cy < ry)
+	check("aiming narrows field of view", CameraMath.fov(true, t) < CameraMath.fov(false, t))
+	check("approach with zero dt does not move", CameraMath.approach(1, 5, 12, 0) == 1)
+	local v = CameraMath.approach(0, 10, 12, 1 / 60)
+	check("approach moves toward target without overshoot", v > 0 and v < 10)
+	local far = 0
+	for _ = 1, 600 do
+		far = CameraMath.approach(far, 10, 12, 1 / 60)
+	end
+	check("approach converges on target", math.abs(far - 10) < 1e-3)
+	check("facing -Z gives zero yaw", math.abs(CameraMath.yawFromLook(0, -1)) < 1e-9)
+	check("facing -X gives +90 degrees", math.abs(CameraMath.yawFromLook(-1, 0) - math.pi / 2) < 1e-9)
 end
 
 print(`\n{passed} passed, {failed} failed`)

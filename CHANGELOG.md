@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### M3: character controller and camera (code complete, Studio tuning pending)
+- Sprint (Shift / gamepad L3 / touch button) with stamina, crouch toggle (C / R3 / touch button).
+- Over-the-shoulder camera: shoulder offset, swap (Q / D-pad right / touch), crouch height, aim zoom (right mouse / L2 / touch toggle); character faces the camera while aiming.
+- Pure, tested logic in `Shared/Util/Movement.luau` and `Shared/Util/CameraMath.luau`; tunables in `Config.Movement` and `Config.Camera`.
+- Client bootstrap loads every controller with init-then-start.
+- StarterPlayer: mouse-lock option off (Shift is sprint), camera zoom 6 to 18 studs.
+- Fix: server entry required `script.Parent.World` but World is a child of the Server script; the M2 region would not have built in Studio.
+- 55 Lune tests pass.
+
 ### M2: Zagros Region 01 greybox (in progress)
 - Layout as pure data in `src/shared/World/Layout.luau`: zones, roads, houses, HQ, training targets, outpost, forest trees.
 - Deterministic tree placement (fixed seed) with minimum spacing.

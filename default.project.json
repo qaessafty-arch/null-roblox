@@ -21,6 +21,11 @@
 				"Client": {
 					"$path": "src/client"
 				}
+			},
+			"$properties": {
+				"EnableMouseLockOption": false,
+				"CameraMinZoomDistance": 6,
+				"CameraMaxZoomDistance": 18
 			}
 		}
 	}

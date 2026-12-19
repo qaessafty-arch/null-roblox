@@ -7,5 +7,10 @@
 - Roblox-side Luau (`init.server.luau`, `init.client.luau`, `Owner.luau`) is not type-checked locally; `luau-analyze` with Roblox types is not installed.
 - Owner account `MHADEKU7Y` is not resolved to a UserId and is not enabled.
 
+- Movement speed is applied on the client (Roblox replicates the local character from the client). A server-side speed sanity check is planned before combat.
+- Crouch lowers speed and camera only; there is no crouch animation until M4.
+- Aim rotation sets the root CFrame each frame; it may jitter while moving and needs tuning in Studio.
+- Mobile buttons use default ContextActionService positions; customizable layout comes with the UI milestone.
+
 ## Open bugs
 - None known. Verification is limited as above.
