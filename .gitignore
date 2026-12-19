@@ -1,0 +1,10 @@
+# Rojo / Roblox build output
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+# Wally
+Packages/
+DevPackages/
+# Lune / OS
+.DS_Store
