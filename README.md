@@ -44,6 +44,16 @@ lune run tests/run.luau
 Local lint of the pure modules without the Roblox std download:
 `selene --config selene.pure.toml <pure files>`.
 
+## Controls (M3)
+
+| Action | PC | Gamepad | Mobile |
+| --- | --- | --- | --- |
+| Sprint (hold) | Left Shift | L3 | Sprint button |
+| Crouch (toggle) | C | R3 | Crouch button |
+| Aim | Hold right mouse | Hold L2 | Aim button (toggle) |
+| Swap shoulder | Q | D-pad right | Swap button |
+| Echo test | F | | |
+
 ## Security notes
 
 - Server decides outcomes. Clients send requests only.
