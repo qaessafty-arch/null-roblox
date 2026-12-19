@@ -10,4 +10,4 @@
 - Owner gate stub (inert: `OwnerUserId` unset).
 - Lune unit tests (17) for validation, rate limiting, config, remote list, owner stub.
 - CI: StyLua, Selene, Rojo build, Lune tests.
-- Not yet verified in Roblox Studio.
+- Verified in Roblox Studio on 2026-12-19: F-key echo round-trip printed `[echo] server accepted` five times in the Client output.

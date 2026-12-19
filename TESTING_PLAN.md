@@ -7,6 +7,6 @@
 | Lint (pure modules) | Selene, `luau` std (`selene.pure.toml`) | local | passing |
 | Unit tests (pure logic) | Lune (`tests/run.luau`) | CI, local | 17 passing |
 | Project build | `rojo build` | CI, local | passing |
-| Remote round-trip, spawn | Roblox Studio playtest | Studio only | **pending** |
+| Remote round-trip, spawn | Roblox Studio playtest | Studio only | passing (2026-12-19: echo x5 in Client Output) |
 
 Every milestone needs a Studio evidence entry (screenshot or log) before it is called done.

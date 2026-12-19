@@ -3,7 +3,7 @@
 Roblox adaptation of the NULL-METHOLOGY design. The Godot 4.7 project is a separate
 project and is not part of this repository. Nothing here modifies or migrates it.
 
-## Status: M1 (code complete, Studio playtest pending)
+## Status: M1 (verified in Roblox Studio)
 
 | Item | Status |
 | --- | --- |
@@ -11,7 +11,7 @@ project and is not part of this repository. Nothing here modifies or migrates it
 | Pure logic (validation, rate limiting, config) | Verified: 17 Lune tests pass |
 | Formatting | Verified: StyLua check passes |
 | Lint, Roblox std | Runs in CI (needs internet for Roblox API dump; blocked in the authoring sandbox) |
-| Echo round-trip in Studio (F key, server validates, reply printed) | **Not yet verified: needs Roblox Studio** |
+| Echo round-trip in Studio (F key, server validates, reply printed) | Verified in Studio 2026-12-19: Output shows `[echo] server accepted: hello from the client` (x5) |
 | Owner gate | Inert stub. `OwnerUserId` is unset until the account is resolved and confirmed |
 
 ## M1 scope
