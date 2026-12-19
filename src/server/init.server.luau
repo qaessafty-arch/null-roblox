@@ -49,3 +49,6 @@ echo.OnServerEvent:Connect(function(player: Player, payload: unknown)
 	end
 	echoReply:FireClient(player, reply)
 end)
+
+-- Build the Zagros Region 01 greybox once the remotes are ready (M2).
+require(script.Parent.World.RegionBuilder).build()

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M2: Zagros Region 01 greybox (in progress)
+- Layout as pure data in `src/shared/World/Layout.luau`: zones, roads, houses, HQ, training targets, outpost, forest trees.
+- Deterministic tree placement (fixed seed) with minimum spacing.
+- Server builder `src/server/World/RegionBuilder.luau` rebuilds the region on each server start; not saved into the place.
+- 30 Lune tests (M1 + M2 layout: bounds, overlaps, road connectivity, house and tower placement, tree spacing, determinism).
+- Not yet checked in Studio.
+
 ### M1: echo round-trip foundation
 - Rojo project skeleton (shared / server / client) with pinned toolchain (`rokit.toml`).
 - Shared remote list; server creates remotes from it.
