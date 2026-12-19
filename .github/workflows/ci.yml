@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CompeyDev/setup-rokit@v0.1.2
+        with:
+          cache: true
+      - name: Format check
+        run: stylua --check src tests
+      - name: Lint src (Roblox std)
+        run: selene src
+      - name: Lint tests (Lune-compatible std)
+        run: selene --config selene.pure.toml tests/run.luau
+      - name: Build Rojo place
+        run: rojo build default.project.json -o build.rbxlx
+      - name: Unit tests (Lune)
+        run: lune run tests/run.luau
