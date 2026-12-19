@@ -14,8 +14,10 @@ jobs:
           cache: true
       - name: Format check
         run: stylua --check src tests
-      - name: Lint (Roblox std)
-        run: selene src tests
+      - name: Lint src (Roblox std)
+        run: selene src
+      - name: Lint tests (Lune-compatible std)
+        run: selene --config selene.pure.toml tests/run.luau
       - name: Build Rojo place
         run: rojo build default.project.json -o build.rbxlx
       - name: Unit tests (Lune)
